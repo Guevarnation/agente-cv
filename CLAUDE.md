@@ -5,7 +5,7 @@ Vercel AI SDK. Docs en español, código y comentarios en inglés.
 
 ## Comandos
 
-- `bun test` — 47 pruebas de protocolo contra el modelo mock; no necesitan clave.
+- `bun test` — 49 pruebas de protocolo contra el modelo mock; no necesitan clave.
 - `bun run typecheck` y `bun run lint` — obligatorios antes de cada commit.
 - `AGENT_MODEL=mock:echo bun run dev` — servidor local sin clave.
 - `bun run eval` — calidad de respuesta contra el modelo real (~2,5 min, cuesta dinero). Nunca en CI por push.

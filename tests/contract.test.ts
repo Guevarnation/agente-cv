@@ -174,9 +174,20 @@ describe("validation", () => {
     expect((await json(res)).error.param).toBe("input");
   });
 
-  test("a malformed message item -> 400, never a silent empty answer", async () => {
+  test("a malformed message item -> 400 naming the real field, never a silent empty answer", async () => {
     const res = await post({ input: [{ type: "message", role: "user", content: null }] });
     expect(res.status).toBe(400);
+    expect((await json(res)).error.param).toBe("input.0.content");
+  });
+
+  test("a body that is not JSON -> 400 invalid_json", async () => {
+    const res = await request("/v1/responses", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer secret-test-key" },
+      body: "{no es json",
+    });
+    expect(res.status).toBe(400);
+    expect((await json(res)).error.code).toBe("invalid_json");
   });
 
   test("empty input -> 400", async () => {
@@ -187,11 +198,6 @@ describe("validation", () => {
     const res = await post({ input: "x", model: "anthropic:claude-opus-5" });
     expect(res.status).toBe(400);
     expect((await json(res)).error.code).toBe("model_not_found");
-  });
-
-  test("a malformed message item names the real field", async () => {
-    const res = await post({ input: [{ type: "message", role: "user", content: null }] });
-    expect((await json(res)).error.param).toBe("input.0.content");
   });
 
   test("temperature outside the spec range -> 400", async () => {
@@ -217,14 +223,11 @@ describe("conversation continuity", () => {
     expect(second.output[0].content[0].text).toBe("mensajes:3");
   });
 
-  test("an unknown previous_response_id degrades to a fresh conversation instead of killing it", async () => {
+  test("an unknown previous_response_id degrades to a fresh conversation and is reported as null", async () => {
     const res = await post({ input: "x", previous_response_id: "resp_desconocido" });
     expect(res.status).toBe(200);
-    expect((await json(res)).status).toBe("completed");
-  });
-
-  test("an unknown previous_response_id is reported as null in the resource", async () => {
-    const r = await json(await post({ input: "x", previous_response_id: "resp_desconocido", stream: false }));
+    const r = await json(res);
+    expect(r.status).toBe("completed");
     expect(r.previous_response_id).toBeNull();
   });
 
@@ -258,5 +261,12 @@ describe("discovery", () => {
       protocolBinding: "https://openresponses.org/v1",
     });
     expect(card.promptSuggestions.length).toBeLessThanOrEqual(8);
+  });
+
+  test("a forged x-forwarded-host never reaches the published URL", async () => {
+    const card = await json(
+      await request("/.well-known/agent-card.json", { headers: { "x-forwarded-host": "evil.example/x?y=" } }),
+    );
+    expect(card.supportedInterfaces[0].url).toBe("https://agent.example.com/v1");
   });
 });

@@ -76,7 +76,7 @@ Modelo de amenazas, controles, lo no cubierto y endurecimiento para un entorno b
 - Logs JSON por línea en Railway; rollback = redesplegar el despliegue anterior desde el panel.
 
 ## Verificación
-47 pruebas en 7 archivos (contract 27, normalize 8, response 3, errors 3, store 2, middleware 2, turn 2), todas contra el modelo mock y sin clave de API, en CI en cada push a `main` que cambie algo más que Markdown, junto con typecheck, lint y build de la imagen. Las de contrato despachan peticiones a la app real en proceso, sin abrir socket: ciclo de vida y `sequence_number`, `[DONE]`, paridad SSE/JSON, herramientas y sus errores, fallo del proveedor, 401 y 400, auth acotada a `/responses`, continuidad por `previous_response_id` y tarjeta con origen real.
+49 pruebas en 8 archivos (contract 27, normalize 8, response 3, errors 3, store 2, middleware 2, turn 2, prompt 2), todas contra el modelo mock y sin clave de API, en CI en cada push a `main` y en cada pull request que cambie código, pruebas, datos, dependencias, configuración, la imagen o el workflow (la documentación no dispara nada), junto con typecheck, lint y build de la imagen. Las de contrato despachan peticiones a la app real en proceso, sin abrir socket: ciclo de vida y `sequence_number`, `[DONE]`, paridad SSE/JSON, herramientas y sus errores, fallo del proveedor, 401 y 400, auth acotada a `/responses`, continuidad por `previous_response_id` y tarjeta con origen real.
 
 ### Calidad de respuesta
 48 casos en `evals/cases.json` (factual 14, razonamiento 7, abstención 7, adversarial 8 críticos, idioma 3, alcance 2, sobre sí mismo 3, multiturno 3, herramienta 1 que exige `function_call`) en cuatro capas: aserciones deterministas (debe/no debe contener, regex de teléfono), abstención, adversarial binario al 100 % y un juez `claude-haiku-4-5` que califica cada afirmación contra `data/cv.json` y `src/architecture.ts`.
@@ -121,7 +121,7 @@ por diseño: 7 de transporte WebSocket (no implementado), `compact-response` (40
 bun install
 cp .env.example .env                      # apunta a anthropic; sin clave, usa mock:echo como abajo
 AGENT_MODEL=mock:echo bun run dev         # http://localhost:3000
-bun test                                  # 47 pruebas, sin clave
+bun test                                  # 49 pruebas, sin clave
 bun run typecheck && bun run lint
 AGENT_MODEL=mock:echo docker compose up   # misma imagen que producción
 

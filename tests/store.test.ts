@@ -1,12 +1,20 @@
-import { describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
 import { InMemoryConversationStore } from "../src/store.ts";
 
 describe("InMemoryConversationStore", () => {
-  test("expires entries after the TTL", async () => {
+  afterEach(() => {
+    setSystemTime();
+  });
+
+  test("expires entries after the TTL", () => {
+    // A fixed clock instead of a real sleep: exact at the boundary and immune to a slow runner.
+    const t0 = new Date("2026-01-01T00:00:00Z");
+    setSystemTime(t0);
     const store = new InMemoryConversationStore(20, 10);
     store.set("a", [{ role: "user", content: "hola" }]);
+    setSystemTime(new Date(t0.getTime() + 19));
     expect(store.get("a")).toHaveLength(1);
-    await Bun.sleep(30);
+    setSystemTime(new Date(t0.getTime() + 20));
     expect(store.get("a")).toBeUndefined();
   });
 
