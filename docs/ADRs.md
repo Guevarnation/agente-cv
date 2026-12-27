@@ -86,7 +86,7 @@ Nueve decisiones del agente de CV de Eugenio Guevara para el Reto IA Banorte, ca
 
 **Contexto.** Cada push verifica el protocolo, no la prosa del modelo, sin clave ni gasto.
 
-**Decisión.** `src/mock-model.ts` implementa un `LanguageModelV3` determinista, elegido con `AGENT_MODEL=mock:<modo>`: `echo` (texto fijo), `count` (mensajes vistos), `tool` (llama una herramienta y responde), `tool-error` (la herramienta lanza) y `fail` (error del proveedor). Las 47 pruebas corren contra él en cada push.
+**Decisión.** `src/mock-model.ts` implementa un `LanguageModelV3` determinista, elegido con `AGENT_MODEL=mock:<modo>`: `echo` (texto fijo), `count` (mensajes vistos), `tool` (llama una herramienta y responde), `tool-error` (la herramienta lanza) y `fail` (error del proveedor). Las 49 pruebas corren contra él en cada push.
 
 **Alternativas.** Proveedor real en CI: secretos, costo por push y pruebas intermitentes; grabar y reproducir: envejece y aún requiere clave; interceptar `fetch`: prueba el transporte, no el stream del SDK.
 

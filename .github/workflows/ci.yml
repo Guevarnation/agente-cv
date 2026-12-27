@@ -1,15 +1,44 @@
 name: CI
 
+# Runs only when something that can change the result changes: code, tests, the CV data, eval code,
+# manifests, the lockfile, tool configuration, the image definition or this file. Documentation never starts a run.
 on:
-  push: { branches: [main] }
+  push:
+    branches: [main]
+    paths: &relevant
+      - "src/**"
+      - "tests/**"
+      - "data/**"
+      - "evals/**"
+      - "*.json"
+      - "bun.lock"
+      - "bunfig.toml"
+      - "Dockerfile"
+      - ".dockerignore"
+      - ".github/workflows/ci.yml"
+      - "!**.md"
+  # `pull_request`, never `pull_request_target`: a pull request from a fork runs with a read-only token
+  # and without repository secrets, so untrusted code can be checked safely.
   pull_request:
+    paths: *relevant
   workflow_dispatch:
+
+# Nothing here writes to the repository.
+permissions:
+  contents: read
+
+# A newer commit on the same ref supersedes the run in progress. A manual run is paid for, so it is never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+        with: { persist-credentials: false }
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.4.2 }
       - run: bun install --frozen-lockfile
@@ -23,12 +52,14 @@ jobs:
   eval:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       AGENT_MODEL: anthropic:claude-sonnet-5
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       LOG_LEVEL: silent
     steps:
       - uses: actions/checkout@v5
+        with: { persist-credentials: false }
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.4.2 }
       - run: bun install --frozen-lockfile
